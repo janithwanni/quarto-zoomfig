@@ -1,0 +1,8 @@
+/.quarto/
+/_site/
+example/zoomfig_files/
+example/*.html
+example/*_files/
+
+**/*.quarto_ipynb
+Rplots.pdf

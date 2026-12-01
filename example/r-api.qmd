@@ -1,0 +1,67 @@
+---
+title: "zoomfig — R API"
+format:
+  html:
+    toc: false
+    page-layout: full
+filters:
+  - zoomfig
+---
+
+`zoom_figure()` saves the main plot and the close-ups, locates the plotting
+panel in the saved image, and writes the fenced-div markup that the filter
+renders.
+
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+
+source("../_extensions/zoomfig/zoomfig.R")
+library(ggplot2)
+
+set.seed(42)
+background <- data.frame(x = rnorm(150), y = rnorm(150))
+points_of_interest <- data.frame(
+  x = c(-1.45, 0.65, 1.30, -0.35),
+  y = c(0.90, -1.25, 0.95, 1.35),
+  name = c("Elle", "Minibus", "Ringo", "Kato")
+)
+
+main <- ggplot(background, aes(x, y)) +
+  geom_point(colour = "grey65", alpha = 0.7, size = 1.6) +
+  geom_point(
+    data = points_of_interest,
+    colour = "#c0392b", size = 3.2, shape = 21, fill = "#ff9400"
+  ) +
+  coord_fixed(xlim = c(-2.2, 2.2), ylim = c(-2.2, 2.2)) +
+  labs(x = NULL, y = NULL) +
+  theme_minimal(base_size = 14)
+```
+
+```{r}
+#| echo: true
+#| message: false
+#| warning: false
+
+closeups <- lapply(seq_len(nrow(points_of_interest)), function(i) {
+  ggplot(background, aes(x, y)) +
+    geom_point(colour = "grey80", alpha = 0.5, size = 1.2) +
+    geom_point(
+      data = points_of_interest[i, ],
+      colour = "#c0392b", size = 4, shape = 21, fill = "#ff9400"
+    ) +
+    coord_cartesian(
+      xlim = points_of_interest$x[i] + c(-0.65, 0.65),
+      ylim = points_of_interest$y[i] + c(-0.65, 0.65)
+    ) +
+    labs(x = NULL, y = NULL) +
+    theme_minimal(base_size = 14)
+})
+
+zoom_figure(main, closeups, points_of_interest, id = "wombats-r")
+```
+
+The generated files live in `zoomfig_files/`. Add that directory to version
+control, or render it at build time — either way the images need to ship with
+the HTML.

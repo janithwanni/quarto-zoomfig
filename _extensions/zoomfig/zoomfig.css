@@ -1,0 +1,195 @@
+/* zoomfig.css — interactive zoom figures for Quarto. */
+
+.zoomfig {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.zoomfig img.zoomfig-main {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+
+.zoomfig.is-zoomed img.zoomfig-main {
+  filter: blur(2px) grayscale(0.4);
+  opacity: 0.6;
+}
+
+.zoomfig-panel {
+  position: absolute;
+}
+
+/* Hotspot ring over each point of interest */
+.zoomfig-hotspot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(0, 0, 0, 0.7);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  cursor: zoom-in;
+  z-index: 2;
+  animation: zoomfig-pulse 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.zoomfig-hotspot:hover {
+  transform: translate(-50%, -50%) scale(1.25);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.zoomfig-hotspot:focus-visible {
+  transform: translate(-50%, -50%) scale(1.25);
+  background: rgba(255, 255, 255, 0.5);
+  outline: 3px solid #0b5fff;
+  outline-offset: 4px;
+}
+
+.zoomfig.is-zoomed .zoomfig-hotspot {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes zoomfig-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(0, 0, 0, 0.35); }
+  50% { box-shadow: 0 0 0 10px rgba(0, 0, 0, 0); }
+}
+
+/* Close-up: covers the panel and grows out of the point's location.
+   The extra `.zoomfig` ancestor raises specificity above Bootstrap's
+   `.figure { display: inline-block }`, which would otherwise left-align
+   the image instead of centring it. */
+.zoomfig .zoomfig-closeup {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: scale(0.03);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  cursor: zoom-out;
+  z-index: 3;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+
+.zoomfig-closeup.is-open {
+  transform: scale(1);
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.35s ease,
+    visibility 0s;
+}
+
+.zoomfig .zoomfig-closeup[inert] {
+  pointer-events: none;
+}
+
+.zoomfig-closeup img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  margin: 0;
+  object-fit: contain;
+  background: white;
+  border: 2px solid rgba(0, 0, 0, 0.75);
+  border-radius: 6px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.zoomfig-closeup figcaption {
+  position: absolute;
+  top: 0.5em;
+  left: 0.5em;
+  padding: 0.1em 0.6em;
+  font-weight: bold;
+  background: rgba(0, 0, 0, 0.75);
+  color: white;
+  border-radius: 4px;
+}
+
+.zoomfig-close {
+  position: absolute;
+  top: 0.4em;
+  right: 0.4em;
+  display: grid;
+  place-items: center;
+  width: 2em;
+  height: 2em;
+  padding: 0;
+  border: 2px solid rgba(0, 0, 0, 0.75);
+  border-radius: 50%;
+  background: white;
+  color: #111;
+  font-size: 1.1em;
+  line-height: 1;
+  cursor: zoom-out;
+}
+
+.zoomfig-close:hover {
+  background: #f0f0f0;
+}
+
+.zoomfig-close:focus-visible {
+  outline: 3px solid #0b5fff;
+  outline-offset: 3px;
+}
+
+/* Fragments only drive the zoom, they never show anything themselves */
+.zoomfig-step {
+  display: none;
+}
+
+/* Reveal.js can add its own image sizing; keep the figure untouched. */
+.reveal .zoomfig img.zoomfig-main {
+  max-height: none;
+}
+
+.reveal .zoomfig-closeup img {
+  max-height: 100%;
+}
+
+/* Printing: show the main image and leave the interactive layer out. */
+@media print {
+  .zoomfig-hotspot,
+  .zoomfig-closeup,
+  .zoomfig-close {
+    display: none !important;
+  }
+
+  .zoomfig img.zoomfig-main {
+    filter: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zoomfig-hotspot {
+    animation: none;
+  }
+
+  .zoomfig .zoomfig-closeup {
+    transition: opacity 0.2s ease, visibility 0s linear 0.2s;
+  }
+
+  .zoomfig .zoomfig-closeup.is-open {
+    transition: opacity 0.2s ease, visibility 0s;
+  }
+}

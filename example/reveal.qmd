@@ -1,0 +1,30 @@
+---
+title: "zoomfig — revealjs"
+format: revealjs
+filters:
+  - zoomfig
+---
+
+## Zoom on click
+
+Click a ring, or step through the fragments with the arrow keys.
+
+::: {.zoomfig #wombats-reveal panel="5.970% 1.871% 92.416% 92.416%" fragments="true"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](images/closeup-2.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="76.860%" y="30.372%" label="Ringo"}
+![](images/closeup-3.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="42.769%" y="22.107%" label="Kato"}
+![](images/closeup-4.png){width=750 height=750}
+:::
+:::

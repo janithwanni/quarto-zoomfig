@@ -1,0 +1,48 @@
+---
+title: "zoomfig — markdown API"
+format:
+  html:
+    toc: false
+    page-layout: full
+filters:
+  - zoomfig
+---
+
+The `zoomfig` filter turns a fenced div into an interactive figure: click a
+ring to open a close-up, click the close-up (or press <kbd>Esc</kbd>) to close
+it. This page uses only the filter, with pre-rendered images — no R required.
+
+```markdown
+::: {.zoomfig #wombats panel="5.970% 1.871% 92.416% 92.416%"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+:::
+```
+
+::: {.zoomfig #wombats-example panel="5.970% 1.871% 92.416% 92.416%"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](images/closeup-2.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="76.860%" y="30.372%" label="Ringo"}
+![](images/closeup-3.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="42.769%" y="22.107%" label="Kato"}
+![](images/closeup-4.png){width=750 height=750}
+:::
+:::
+
+`panel` is the plotting panel inside the image (`left top width height`),
+measured in percent of the image. The hotspots are positioned relative to it.
+Omit `panel` when the image has no axes or margins and the panel fills the
+whole file.
