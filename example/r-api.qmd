@@ -57,7 +57,11 @@ closeups <- lapply(seq_len(nrow(points_of_interest)), function(i) {
     theme_minimal(base_size = 14)
 })
 
-zoom_figure(main, closeups, points_of_interest, id = "wombats-r")
+zoom_figure(
+  main, closeups, points_of_interest,
+  id = "wombats-r",
+  main_alt = "Scatter plot with four highlighted points"
+)
 ```
 
 The generated files live in `zoomfig_files/`. Add that directory to version

@@ -6,3 +6,5 @@ example/*_files/
 
 **/*.quarto_ipynb
 Rplots.pdf
+
+/.luarc.json

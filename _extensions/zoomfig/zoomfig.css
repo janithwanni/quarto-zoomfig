@@ -3,7 +3,10 @@
 .zoomfig {
   position: relative;
   isolation: isolate;
-  width: 100%;
+  /* Keep the whole figure within the viewport height so an open close-up
+     (and its caption and close button) is never cut off. --zf-ar is the
+     main image's aspect ratio, set by zoomfig.js. */
+  width: min(100%, calc((100vh - 7rem) * var(--zf-ar, 1)));
   margin: 0 auto;
 }
 

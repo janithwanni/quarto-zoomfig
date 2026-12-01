@@ -2,8 +2,7 @@
 title: "R API"
 description: "Render ggplots and their close-ups automatically with zoom_figure()."
 toc: true
-execute:
-  enabled: false
+engine: markdown
 ---
 
 `zoom_figure()` does the measuring for you. It saves the main ggplot and one
