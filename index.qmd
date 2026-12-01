@@ -11,9 +11,8 @@ format:
 ---
 
 ::: {.zf-home}
-
-::: {.hero}
-::: {.hero-copy}
+::::: {.hero}
+::::::: {.hero-copy}
 <p class="hero-eyebrow">Quarto extension</p>
 
 <h1 class="hero-title">Zoom into any point</h1>
@@ -25,120 +24,120 @@ close-up, press <kbd>Esc</kbd> or step through revealjs fragments to zoom back
 out.
 </p>
 
-::: {.hero-actions}
-[Get started](get-started.qmd){.btn .btn-primary .btn-lg}
-[Open the live demo](example/index.qmd){.btn .btn-outline-secondary .btn-lg}
-:::
+::::::::: {.hero-actions}
+[Get started](get-started.qmd){.btn .btn-primary .btn-lg} [Open the live
+demo](example/index.qmd){.btn .btn-outline-secondary .btn-lg}
+:::::::::
 
 <p class="hero-meta">
 <span>Works in HTML &amp; revealjs</span>
 <span>Markdown or R API</span>
 <span><code>embed-resources</code> ready</span>
 </p>
-:::
+:::::::
 
-::: {.hero-demo}
-::: {.demo-card}
-::: {.zoomfig #hero-demo panel="5.970% 1.871% 92.416% 92.416%"}
+::::::: {.hero-demo}
+::::::::: {.demo-card}
+::::::::::: {.zoomfig #hero-demo panel="5.970% 1.871% 92.416% 92.416%"}
 ![A scatter plot with four highlighted points of interest](example/images/main.png){width=900 height=900}
 
-::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+::::::::::::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
 ![](example/images/closeup-1.png){width=750 height=750}
-:::
+:::::::::::::
 
-::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+::::::::::::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
 ![](example/images/closeup-2.png){width=750 height=750}
-:::
+:::::::::::::
 
-::: {.zoomfig-closeup x="76.860%" y="30.372%" label="Ringo"}
+::::::::::::: {.zoomfig-closeup x="76.860%" y="30.372%" label="Ringo"}
 ![](example/images/closeup-3.png){width=750 height=750}
-:::
+:::::::::::::
 
-::: {.zoomfig-closeup x="42.769%" y="22.107%" label="Kato"}
+::::::::::::: {.zoomfig-closeup x="42.769%" y="22.107%" label="Kato"}
 ![](example/images/closeup-4.png){width=750 height=750}
-:::
-:::
+:::::::::::::
+:::::::::::
 
 <p class="demo-hint">Click a ring to open a close-up.</p>
-:::
-:::
-:::
+:::::::::
+:::::::
+:::::
 
-::: {.section-head}
+::::: {.section-head}
 ## A small filter with a lot of reach
 
-The runtime is three files — a Lua filter, a stylesheet, and a small script —
+The runtime is three files --- a Lua filter, a stylesheet, and a small script ---
 plus an optional R helper that draws the plots. There is no runtime dependency
 and nothing to initialise by hand.
-:::
+:::::
 
-::: {.feature-grid}
-::: {.feature-card}
+::::: {.feature-grid}
+::::::: {.feature-card}
 ### Point-accurate hotspots
 
-Hotspot coordinates are percentages inside the plotting panel, so axes,
-titles, legends, and margins are accounted for automatically.
-:::
+Hotspot coordinates are percentages inside the plotting panel, so axes, titles,
+legends, and margins are accounted for automatically.
+:::::::
 
-::: {.feature-card}
+::::::: {.feature-card}
 ### Markdown first
 
-Author the figure as a fenced div around ordinary images. The same markup
-works in articles, books, dashboards, and slides.
-:::
+Author the figure as a fenced div around ordinary images. The same markup works
+in articles, books, dashboards, and slides.
+:::::::
 
-::: {.feature-card}
+::::::: {.feature-card}
 ### R helper included
 
-`zoom_figure()` renders the main plot and every close-up, measures the panel
-on the real device, and emits the fenced div for you.
-:::
+`zoom_figure()` renders the main plot and every close-up, measures the panel on
+the real device, and emits the fenced div for you.
+:::::::
 
-::: {.feature-card}
+::::::: {.feature-card}
 ### Keyboard and screen reader aware
 
 Hotspots are real buttons, close-ups are labelled, focus returns to the point
 you came from, and <kbd>Esc</kbd> always zooms out.
-:::
+:::::::
 
-::: {.feature-card}
+::::::: {.feature-card}
 ### revealjs fragments
 
 Add `fragments="true"` and the close-ups become slide steps: one fragment per
 point, plus a final step that zooms out.
-:::
+:::::::
 
-::: {.feature-card}
+::::::: {.feature-card}
 ### Print friendly
 
 Hotspots and close-ups are removed when printing; the main figure stays
 readable.
-:::
-:::
+:::::::
+:::::
 
-::: {.section-head}
+::::: {.section-head}
 ## Quick start
 
 Install the extension, enable the filter, then wrap a main image and its
 close-ups in a `.zoomfig` div.
-:::
+:::::
 
-```` markdown
+````markdown
 ``` bash
-quarto add <org>/quarto-zoomfig
+quarto add janithwanni/quarto-zoomfig
 ```
 ````
 
 Add the filter to `_quarto.yml` (or a document's front matter):
 
-``` yaml
+```yaml
 filters:
   - zoomfig
 ```
 
 Then write the figure:
 
-``` markdown
+```markdown
 ::: {.zoomfig #wombats panel="5.970% 1.871% 92.416% 92.416%"}
 ![](images/main.png){width=900 height=900}
 
@@ -148,16 +147,16 @@ Then write the figure:
 :::
 ```
 
-::: {.callout-note}
-The filter is not applied automatically. Without `filters: [zoomfig]`, the
-div renders as an ordinary fenced div.
-:::
+::::: {.callout-note}
+The filter is not applied automatically. Without `filters: [zoomfig]`, the div
+renders as an ordinary fenced div.
+:::::
 
-::: {.section-head}
+::::: {.section-head}
 ## Explore the docs
 
 Pick the path that matches how you build your figures.
-:::
+:::::
 
 <div class="card-grid">
 <a class="card-link" href="get-started.html">
@@ -185,5 +184,4 @@ Pick the path that matches how you build your figures.
 <span>Open the HTML and revealjs examples in a new tab.</span>
 </a>
 </div>
-
 :::

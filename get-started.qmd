@@ -16,31 +16,22 @@ toc: true
 
 From the root of your Quarto project:
 
-``` bash
-quarto add <org>/quarto-zoomfig
-```
-
-Replace `<org>` with the GitHub account that hosts the repository. This
-creates `_extensions/zoomfig/`. If you have a local copy of the
-repository, copy the folder instead:
-
-``` bash
-mkdir -p _extensions
-cp -R path/to/quarto-zoomfig/_extensions/zoomfig _extensions/
+```bash
+quarto add janithwanni/quarto-zoomfig
 ```
 
 ## Enable the filter
 
 Add `zoomfig` to the project `_quarto.yml`:
 
-``` yaml
+```yaml
 filters:
   - zoomfig
 ```
 
 Or to a single document's front matter:
 
-``` yaml
+```yaml
 ---
 title: "My document"
 filters:
@@ -55,10 +46,10 @@ rendered as an ordinary fenced div and no interactivity is added.
 
 ## Your first figure
 
-A `.zoomfig` div contains one main image and any number of
-`.zoomfig-closeup` children:
+A `.zoomfig` div contains one main image and any number of `.zoomfig-closeup`
+children:
 
-``` markdown
+```markdown
 ::: {.zoomfig #wombats panel="5.970% 1.871% 92.416% 92.416%"}
 ![](images/main.png){width=900 height=900}
 
@@ -77,18 +68,17 @@ A `.zoomfig` div contains one main image and any number of
 - `x` and `y` place each hotspot inside that panel.
 - `label` becomes the close-up caption and its accessible name.
 
-If the main image has no axes or margins, omit `panel`; the whole image is
-used.
+If the main image has no axes or margins, omit `panel`; the whole image is used.
 
 ## Render
 
-``` bash
+```bash
 quarto render
 ```
 
 For a quick preview while editing:
 
-``` bash
+```bash
 quarto preview
 ```
 
@@ -96,14 +86,14 @@ quarto preview
 ## Find the panel percentages
 
 Open the main image in an image editor and measure the plotting area (the box
-inside the axes), then divide each measurement by the image's width or
-height. The R helper does this for you with `zoom_figure()`.
+inside the axes), then divide each measurement by the image's width or height.
+The R helper does this for you with `zoom_figure()`.
 :::
 
 ## Check that it worked
 
-View the rendered HTML. You should see pulsing rings on the main image,
-and clicking one should grow a close-up out of that point.
+View the rendered HTML. You should see pulsing rings on the main image, and
+clicking one should grow a close-up out of that point.
 
 If the rings are in the wrong place:
 
