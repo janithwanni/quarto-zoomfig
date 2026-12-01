@@ -1,0 +1,148 @@
+---
+title: "Markdown API"
+description: "Every attribute of the zoomfig fenced div, coordinate rules, and a live example."
+toc: true
+---
+
+The filter turns a fenced div into a `<div class="zoomfig">` with one main
+image, a positioning panel, clickable hotspots, and focusable close-ups.
+Everything is authored in markdown.
+
+## Anatomy
+
+``` markdown
+::: {.zoomfig #wombats panel="5.970% 1.871% 92.416% 92.416%"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](images/closeup-2.png){width=750 height=750}
+:::
+:::
+```
+
+- The outer div must have class `zoomfig`.
+- Close-up divs must be **direct children** of the outer div.
+- The main image is the first image that is not inside a close-up div.
+
+## `.zoomfig` attributes
+
+| Attribute | Required | Description |
+|-----------|----------|-------------|
+| `panel` | no | Plotting area inside the main image, as `left top width height` percentages. Defaults to the whole image. |
+| `fragments` | no | `true` turns close-ups into revealjs fragments. See [revealjs](revealjs.qmd). |
+| `id` | no | Element id. Generated as `zoomfig-N` when omitted. Characters outside `A–Z a–z 0–9 _ . : -` become `-`. |
+
+`panel` accepts percentages with or without the `%` sign. A malformed value
+logs a warning and falls back to the whole image; an invalid individual
+percentage falls back to that field's default. The four numbers are
+percentages of the **main image**, not of the page:
+
+```
+panel = "left top width height"
+```
+
+For a ggplot with default theme margins the panel typically starts a few
+percent in from the top-left and is a little smaller than the image.
+
+## `.zoomfig-closeup` attributes
+
+| Attribute | Required | Description |
+|-----------|----------|-------------|
+| `x` | yes | Horizontal position of the hotspot, as a percentage of the panel width. |
+| `y` | yes | Vertical position of the hotspot, as a percentage of the panel height. |
+| `label` | no | Close-up caption and accessible name. Falls back to `name`, `title`, or the child image's alt text, then `point N`. |
+| `src` | no | Image URL. Use this instead of a child image when you have no markdown image. |
+
+An image inside the close-up supplies `src`, alt text, and `width`/`height`
+attributes. `width` and `height` are copied to the `<img>` so the browser can
+reserve space and avoid layout shift.
+
+::: {.callout-note}
+`.zoomfig-point` is accepted as an alias for `.zoomfig-closeup`.
+:::
+
+## Coordinate rules
+
+Hotspots are positioned with `left: x` and `top: y` inside an absolutely
+positioned panel, so `x="0%" y="0%"` is the top-left corner of the plotting
+area and `x="100%" y="100%"` is the bottom-right.
+
+- `x`/`y` are **not** data coordinates. There is no axis transformation: a
+  point on a log scale or a flipped axis still needs its pixel position
+  expressed as a percentage of the panel.
+- The close-up's `transform-origin` is the same `x`/`y`, which is what makes
+  it appear to grow out of the point.
+- The hotspot is centered on the coordinate.
+
+The R helper computes both the panel and every point position for you; see
+the [R API](r-api.qmd).
+
+## A live example
+
+The figure below uses the same markup as above.
+
+::: {.article-demo}
+::: {.zoomfig #api-demo panel="5.970% 1.871% 92.416% 92.416%"}
+![A scatter plot with four highlighted points of interest](example/images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](example/images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](example/images/closeup-2.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="76.860%" y="30.372%" label="Ringo"}
+![](example/images/closeup-3.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="42.769%" y="22.107%" label="Kato"}
+![](example/images/closeup-4.png){width=750 height=750}
+:::
+:::
+:::
+
+Click any ring, then click the close-up or press <kbd>Esc</kbd> to return.
+
+## Multiple figures
+
+Each `.zoomfig` div is independent. Opening a close-up in one figure closes
+any close-up open in another, so only one close-up is visible at a time.
+
+## Styling
+
+The extension ships `zoomfig.css` and adds it automatically. To restyle a
+figure, target the generated classes from your own stylesheet:
+
+| Selector | Element |
+|----------|---------|
+| `.zoomfig` | Outer wrapper. Gets `.is-zoomed` while a close-up is open. |
+| `.zoomfig-main` | Main image. |
+| `.zoomfig-panel` | Positioning panel, sized from `panel`. |
+| `.zoomfig-hotspot` | Hotspot button. |
+| `.zoomfig-closeup` | Close-up figure. Gets `.is-open` when active and `inert` when closed. |
+| `.zoomfig-close` | Close button. |
+
+``` css
+.zoomfig-hotspot {
+  width: 32px;
+  height: 32px;
+  border-color: #0f766e;
+}
+```
+
+Hotspots and close-ups are hidden when printing; the main image remains.
+
+## Limitations
+
+- Hotspots are circles sized in the stylesheet, not data marks. Very dense
+  plots need fewer close-ups rather than more.
+- Coordinates are static percentages. If you change the image size or aspect
+  ratio without re-measuring the panel, hotspots drift.
+- The filter only runs for HTML output. Other formats fall back to the main
+  image alone.

@@ -1,0 +1,121 @@
+---
+title: "How it works"
+description: "The filter pipeline, the generated markup, accessibility, and known limitations."
+toc: true
+---
+
+## The pipeline
+
+1. **Pandoc parses** the `.zoomfig` fenced div. It is still a normal `Div`
+   node at this point, with the close-ups as child `Div` nodes.
+2. **`zoomfig.lua`** runs on every `Div`. For `.zoomfig` it finds the main
+   image (skipping close-up blocks), validates the percentages, and emits one
+   `RawBlock` of HTML. For other formats it keeps only the main image.
+3. **Quarto** adds `zoomfig.css` and `zoomfig.js` through
+   `quarto.doc.add_html_dependency()`. The script is loaded after the body.
+4. **`zoomfig.js`** wires clicks, keyboard events, and — when present —
+   revealjs fragment events.
+
+No build step, bundler, or runtime dependency is involved.
+
+## Generated markup
+
+The filter produces roughly this:
+
+``` html
+<div class="zoomfig" id="wombats" data-active="-1">
+  <img class="zoomfig-main" src="main.png" alt="..." width="900" height="900" decoding="async">
+  <div class="zoomfig-panel" style="left:5.970%;top:1.871%;width:92.416%;height:92.416%">
+    <button type="button" class="zoomfig-hotspot" data-idx="0"
+            style="left:20.041%;top:31.405%"
+            aria-label="Zoom into Elle" aria-expanded="false"
+            aria-controls="wombats-closeup-0"></button>
+    <figure class="zoomfig-closeup" id="wombats-closeup-0" data-idx="0"
+            aria-labelledby="wombats-closeup-0-caption"
+            style="transform-origin:20.041% 31.405%">
+      <img src="closeup-1.png" alt="Elle" width="750" height="750" decoding="async">
+      <figcaption id="wombats-closeup-0-caption">Elle</figcaption>
+      <button type="button" class="zoomfig-close" aria-label="Close close-up of Elle">&times;</button>
+    </figure>
+  </div>
+</div>
+```
+
+The panel is absolutely positioned over the main image. Hotspots use
+`transform: translate(-50%, -50%)` so they are centred on their coordinate.
+Close-ups cover the panel and scale from the same point.
+
+## State
+
+A figure's state is a single number: the index of the open close-up, or
+`-1`. It lives in `data-active` and in the `is-zoomed` class on the wrapper.
+`setState()` is the only place that mutates it, and it updates:
+
+- `data-active`
+- `is-zoomed`
+- `is-open` on each close-up
+- `inert` on closed close-ups
+- `aria-expanded` on hotspots
+
+## Accessibility
+
+- Hotspots are `<button>` elements, not clickable `<div>`s, so they are
+  keyboard reachable and announced as buttons.
+- Each hotspot has an `aria-label` ("Zoom into Elle") and `aria-controls`
+  pointing at its close-up.
+- `aria-expanded` tracks the open state.
+- Closed close-ups are `inert`: they are removed from the tab order and the
+  accessibility tree without breaking the opening transition.
+- When a close-up opens, focus moves to its close button. When it closes,
+  focus returns to the hotspot that opened it.
+- <kbd>Esc</kbd> closes all open close-ups.
+- Hotspots fade out and become `visibility: hidden` while zoomed, so they are
+  not tabbable behind the close-up.
+- `prefers-reduced-motion` disables the pulse and the zoom transition.
+- Printing hides hotspots and close-ups and shows only the main image.
+
+## Format support
+
+| Output | Behaviour |
+|--------|-----------|
+| `html` | Interactive |
+| `revealjs` | Interactive, optional fragment stepping |
+| Other formats | Only the main image is kept |
+
+## Known limitations
+
+- **No facets.** The R helper places hotspots using the first panel of a
+  faceted plot and warns.
+- **Static coordinates.** Percentages are computed at render time. Changing
+  the image size or aspect ratio after measuring moves the hotspots.
+- **One close-up at a time.** This is deliberate: overlapping close-ups are
+  hard to dismiss and hard to read.
+- **Images must exist at view time.** The filter references files; it does
+  not embed them. Use `embed-resources: true` if you need a single
+  self-contained HTML file.
+- **CSP.** The script is a normal external file, but the generated markup
+  uses inline `style` attributes. A strict Content Security Policy that
+  forbids inline styles will misposition hotspots.
+
+## Debugging
+
+Open the browser console. The filter logs warnings for:
+
+- `zoomfig: no main image found`
+- `zoomfig: no .zoomfig-closeup blocks found`
+- `zoomfig: panel must be 'left top width height'`
+- `zoomfig: invalid percentage '…'`
+
+Inspect the generated `.zoomfig-panel` in devtools. If its rectangle does not
+match the axes box, the `panel` attribute is wrong. If the hotspots are
+inside the panel but away from the points, the `x`/`y` values are wrong.
+
+## Source layout
+
+| File | Purpose |
+|------|---------|
+| `_extensions/zoomfig/_extension.yml` | Extension metadata and filter registration |
+| `_extensions/zoomfig/zoomfig.lua` | Pandoc filter |
+| `_extensions/zoomfig/zoomfig.js` | Interaction and fragment state |
+| `_extensions/zoomfig/zoomfig.css` | Layout, hotspots, close-ups, print |
+| `_extensions/zoomfig/zoomfig.R` | `zoom_figure()` helper |

@@ -1,8 +1,6 @@
 ---
 title: "zoomfig — revealjs"
 format: revealjs
-filters:
-  - zoomfig
 ---
 
 ## Zoom on click

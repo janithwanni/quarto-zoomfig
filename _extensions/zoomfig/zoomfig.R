@@ -51,8 +51,14 @@ zoomfig_locate_panel <- function(plot, filename, width, height, dpi, build = NUL
 
   try({
     viewports <- grid::grid.ls(viewports = TRUE, print = FALSE)$name
-    # "panel" (single panel) or "panel-1-1" (facets); skip "panel-spacing".
-    panel_vp <- grep("^panel(-[0-9]+-[0-9]+)?$", viewports, value = TRUE)
+    # ggplot2 < 4 names the viewport "panel" or "panel-1-1"; ggplot2 4
+    # appends a layout suffix ("panel.9-7-9-7", or
+    # "panel-1-1.10-7-10-7" for facets). Skip "panel-spacing" and named
+    # grobs such as "panel.border".
+    panel_vp <- grep(
+      "^panel(-[0-9]+-[0-9]+)?([.][0-9]+(-[0-9]+)*)?$",
+      viewports, value = TRUE
+    )
     if (length(panel_vp) > 0) {
       grid::downViewport(panel_vp[[1]])
       lower_left <- grid::deviceLoc(
@@ -133,14 +139,23 @@ zoomfig_point_positions <- function(build, x, y) {
   list(x = px, y = py)
 }
 
-zoomfig_pct <- function(x) sprintf("%.3f%%", 100 * x)
+zoomfig_pct <- function(x) {
+  if (length(x) == 0 || !is.finite(x)) {
+    return("50.000%")
+  }
+  sprintf("%.3f%%", 100 * x)
+}
 
 zoomfig_file <- function(path) gsub("\\\\", "/", path)
 
 zoomfig_attr <- function(x) {
   x <- as.character(x)
   x <- gsub("[\r\n]+", " ", x)
+  # Double quotes delimit the attribute; braces would end the fenced div
+  # header early, so replace both with safe characters.
   x <- gsub("\"", "'", x, fixed = TRUE)
+  x <- gsub("{", "(", x, fixed = TRUE)
+  x <- gsub("}", ")", x, fixed = TRUE)
   x
 }
 
@@ -194,6 +209,19 @@ zoom_figure <- function(
   }
   if (!all(c("x", "y") %in% names(points))) {
     stop("`points` must have `x` and `y` columns.", call. = FALSE)
+  }
+  if (!is.numeric(points$x) || !is.numeric(points$y)) {
+    stop("`points$x` and `points$y` must be numeric.", call. = FALSE)
+  }
+  if (any(!is.finite(points$x)) || any(!is.finite(points$y))) {
+    stop("`points$x` and `points$y` must be finite.", call. = FALSE)
+  }
+  if (inherits(closeups, "ggplot")) {
+    closeups <- list(closeups)
+  }
+  if (!is.list(closeups) ||
+      !all(vapply(closeups, inherits, logical(1), what = "ggplot"))) {
+    stop("`closeups` must be a list of ggplots.", call. = FALSE)
   }
   if (length(closeups) != nrow(points)) {
     stop("`closeups` must have one ggplot per row of `points`.", call. = FALSE)

@@ -4,8 +4,6 @@ format:
   html:
     toc: false
     page-layout: full
-filters:
-  - zoomfig
 ---
 
 `zoom_figure()` saves the main plot and the close-ups, locates the plotting

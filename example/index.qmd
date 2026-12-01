@@ -4,8 +4,6 @@ format:
   html:
     toc: false
     page-layout: full
-filters:
-  - zoomfig
 ---
 
 The `zoomfig` filter turns a fenced div into an interactive figure: click a

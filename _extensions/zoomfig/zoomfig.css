@@ -2,6 +2,7 @@
 
 .zoomfig {
   position: relative;
+  isolation: isolate;
   width: 100%;
   margin: 0 auto;
 }
@@ -28,6 +29,7 @@
 /* Hotspot ring over each point of interest */
 .zoomfig-hotspot {
   position: absolute;
+  box-sizing: border-box;
   width: 44px;
   height: 44px;
   padding: 0;
@@ -36,9 +38,14 @@
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.2);
   cursor: zoom-in;
+  touch-action: manipulation;
   z-index: 2;
   animation: zoomfig-pulse 2.4s ease-in-out infinite;
-  transition: transform 0.2s ease, background 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease,
+    visibility 0s;
 }
 
 .zoomfig-hotspot:hover {
@@ -55,7 +62,15 @@
 
 .zoomfig.is-zoomed .zoomfig-hotspot {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  /* Delay hiding until the fade-out ends, but restore visibility instantly
+     when closing so focus can return to the hotspot in the same frame. */
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
 }
 
 @keyframes zoomfig-pulse {
@@ -118,8 +133,10 @@
   position: absolute;
   top: 0.5em;
   left: 0.5em;
+  right: 3.2em;
   padding: 0.1em 0.6em;
   font-weight: bold;
+  overflow-wrap: anywhere;
   background: rgba(0, 0, 0, 0.75);
   color: white;
   border-radius: 4px;
@@ -127,6 +144,7 @@
 
 .zoomfig-close {
   position: absolute;
+  box-sizing: border-box;
   top: 0.4em;
   right: 0.4em;
   display: grid;
@@ -157,7 +175,16 @@
   display: none;
 }
 
-/* Reveal.js can add its own image sizing; keep the figure untouched. */
+/* Reveal.js can add its own image sizing; keep the figure untouched.
+   Fit the whole figure inside the slide: 500px is the usable slide height
+   in reveal's design units (700px slide minus heading), multiplied by the
+   image aspect ratio to get the widest figure that still fits. The ratio is
+   set by zoomfig.js as --zf-ar. */
+.reveal .zoomfig {
+  width: min(100%, calc(500px * var(--zf-ar, 1)));
+  margin-inline: auto;
+}
+
 .reveal .zoomfig img.zoomfig-main {
   max-height: none;
 }

@@ -1,0 +1,15 @@
+/*-- scss:defaults --*/
+$primary: #4338ca;
+$link-color: #4338ca;
+$link-hover-color: #312e81;
+$font-family-sans-serif: "Inter", system-ui, -apple-system, "Segoe UI",
+  Roboto, "Helvetica Neue", Arial, sans-serif;
+$headings-font-weight: 700;
+$border-radius: 0.65rem;
+$border-radius-lg: 0.95rem;
+
+/*-- scss:rules --*/
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}

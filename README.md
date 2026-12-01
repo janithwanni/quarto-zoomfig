@@ -144,22 +144,41 @@ dismiss, or press <kbd>Esc</kbd>.
   zoom-out effect to line up. Square images are the simplest choice.
 - Hotspots are positioned from the first panel only; faceted main plots are
   not supported (a warning is emitted).
-- The main image is scaled to the width of its container, so any size works,
-  but a squareish image behaves best in slides.
+- The main image is scaled to the width of its container, so any size works.
+  In revealjs the figure is capped to the slide height using the image's
+  aspect ratio, so square plots fit under the heading.
 - The filter injects `zoomfig.css` and `zoomfig.js` as HTML dependencies, so
   they work with `embed-resources: true` as well.
-- The generated `zoomfig_files/` directory must ship with the HTML; it is not
-  embedded into the page.
+- By default the generated `zoomfig_files/` directory must ship with the
+  HTML. With `embed-resources: true`, Quarto inlines the images as data URIs
+  and produces one self-contained file.
 
-## Development
+## Documentation site
+
+The `quarto-zoomfig` website in this repository is built from the `.qmd` files
+at the root with Quarto and deployed to GitHub Pages by
+`.github/workflows/publish.yml`. Preview it locally with:
 
 ``` bash
-quarto render example/index.qmd    # markdown API
-quarto render example/r-api.qmd    # R API
-quarto render example/reveal.qmd   # revealjs + fragments
+quarto preview
+```
+
+The site exercises both APIs and includes a live revealjs deck, so most
+changes can be checked without running R. The R API page ships with
+`execute: enabled: false`; render it explicitly when changing `zoomfig.R`:
+
+``` bash
+quarto render r-api.qmd
 ```
 
 `example/make-images.R` regenerates `example/images/`.
+
+### Publishing
+
+Push to `main` and let the workflow deploy `_site` to Pages. In the GitHub
+repository settings, set **Pages → Build and deployment → Source** to
+**GitHub Actions** once. No R installation is needed in CI because the
+committed example images are used.
 
 ## License
 

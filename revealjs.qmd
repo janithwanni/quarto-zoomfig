@@ -1,0 +1,91 @@
+---
+title: "revealjs"
+description: "Step through each close-up as a revealjs fragment, then zoom back out."
+toc: true
+---
+
+Add `fragments="true"` and the close-ups become slide fragments. revealjs
+steps through them in order: one step per close-up, then a final step that
+zooms back out.
+
+## Markup
+
+``` markdown
+::: {.zoomfig #wombats fragments="true" panel="5.970% 1.871% 92.416% 92.416%"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](images/closeup-2.png){width=750 height=750}
+:::
+:::
+```
+
+`fragments` accepts `true`, `1`, or `yes` (case-insensitive). In R, pass
+`fragments = TRUE` to `zoom_figure()`.
+
+## How the steps map
+
+For four close-ups the filter appends five hidden fragment spans:
+
+| Step | `data-idx` | Result |
+|------|-----------|--------|
+| 1 | `"0"` | First close-up opens |
+| 2 | `"1"` | Second close-up opens |
+| 3 | `"2"` | Third close-up opens |
+| 4 | `"3"` | Fourth close-up opens |
+| 5 | `"-1"` | Everything closes |
+
+The step spans are `display: none`; they only carry state. revealjs shows
+them as fragments, and the script reads the last visible fragment to decide
+which close-up is open.
+
+## Behaviour in a deck
+
+- Pressing <kbd>→</kbd> / <kbd>Space</kbd> advances one close-up at a time,
+  then closes all of them.
+- Pressing <kbd>←</kbd> reverses the animation.
+- Clicking, tapping, or pressing <kbd>Esc</kbd> also closes the current
+  close-up, but the next fragment event re-syncs the state from the visible
+  steps. During a presentation, prefer the arrow keys.
+- Moving to another slide closes every open close-up.
+- Only one close-up per figure is open at a time.
+
+## Slide setup
+
+A typical slide with a fixed size:
+
+``` markdown
+## Wombats
+
+::: {.zoomfig #slide-wombats fragments="true" panel="8% 8% 84% 84%"}
+![](images/main.png){width=1200 height=900}
+
+::: {.zoomfig-closeup x="25%" y="60%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+:::
+```
+
+In revealjs the stylesheet lets the main image exceed its intrinsic height,
+then caps the figure to the slide: the width is computed from the image's
+aspect ratio (recorded as `--zf-ar`) so a square plot still fits under the
+heading. You do not need to resize the PNG, though a landscape plot leaves
+more room for text.
+
+## Live demo
+
+The example deck steps through four wombats:
+
+[Open the revealjs demo](example/reveal.html){.btn .btn-primary}
+
+## Gotcha: fragments and manual clicks
+
+The fragment state is authoritative. If a viewer clicks a hotspot on a slide
+where no fragment is visible yet, the close-up opens, but the next fragment
+step recomputes the state from the visible spans and may jump to a different
+close-up. If you want click-driven close-ups, leave `fragments` off and use a
+regular HTML slide.

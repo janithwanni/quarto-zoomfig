@@ -1,0 +1,153 @@
+---
+title: "R API"
+description: "Render ggplots and their close-ups automatically with zoom_figure()."
+toc: true
+execute:
+  enabled: false
+---
+
+`zoom_figure()` does the measuring for you. It saves the main ggplot and one
+close-up per point of interest as PNGs, finds the plotting panel on the exact
+device that writes the file, maps each data point to a panel position, and
+emits the fenced-div markup that the Lua filter consumes.
+
+## Setup
+
+Source the helper once per document:
+
+```` markdown
+```{r}
+#| label: setup
+#| include: false
+source("_extensions/zoomfig/zoomfig.R")
+```
+````
+
+The helper needs `ggplot2`. `knitr` is used to return markdown from inside a
+chunk; `ragg` is optional but produces crisper PNGs when installed.
+
+## Build the plots
+
+The main plot and every close-up are ordinary ggplots. A common pattern is to
+highlight the points you will zoom into:
+
+``` r
+library(ggplot2)
+
+main <- ggplot(wombats, aes(long, lat)) +
+  geom_point(alpha = 0.25) +
+  geom_point(
+    data = points,
+    shape = 21, size = 3.5, stroke = 1.1,
+    colour = "black", fill = "white"
+  ) +
+  coord_fixed()
+
+closeup <- function(row) {
+  ggplot(wombats, aes(long, lat)) +
+    geom_point(alpha = 0.25) +
+    geom_point(
+      data = row,
+      shape = 21, size = 4, stroke = 1.2,
+      colour = "black", fill = "white"
+    ) +
+    coord_fixed(xlim = row$x + c(-0.4, 0.4), ylim = row$y + c(-0.4, 0.4))
+}
+```
+
+`points` is a data frame with numeric `x` and `y` columns plus a label
+column. Build the close-ups in the same row order:
+
+``` r
+points <- data.frame(
+  x = c(-0.75, 0.85, 1.15, 0.35),
+  y = c(1.05, -0.95, 0.45, 1.35),
+  name = c("Elle", "Minibus", "Ringo", "Kato")
+)
+
+closeups <- lapply(seq_len(nrow(points)), function(i) closeup(points[i, ]))
+```
+
+## Render the figure
+
+``` r
+zoom_figure(
+  main = main,
+  closeups = closeups,
+  points = points,
+  id = "wombats",
+  main_alt = "Wombat locations with four highlighted animals",
+  width = 8,
+  height = 8
+)
+```
+
+The call prints markdown, so put it in a chunk with `results: asis` (the
+helper already calls `knitr::asis_output()` when knitting):
+
+```` markdown
+```{r}
+#| label: wombats
+#| echo: false
+#| results: asis
+
+zoom_figure(main, closeups, points, id = "wombats")
+```
+````
+
+## Arguments
+
+| Argument | Default | Description |
+|----------|---------|-------------|
+| `main` | — | ggplot shown as the main figure. |
+| `closeups` | — | List of ggplots, one per row of `points`, in the same order. |
+| `points` | — | Data frame with numeric `x` and `y` columns and a label column. |
+| `id` | — | Short unique name. Used for file names and the figure's HTML id. Required. |
+| `name_col` | `NULL` | Label column. When `NULL`, the first of `name`, `label`, `wombat_name` is used. |
+| `fragments` | `FALSE` | Add one hidden fragment per point plus a final zoom-out step for revealjs. |
+| `width`, `height` | `8`, `8` | Main image size in inches. |
+| `dpi` | `200` | Main image resolution. |
+| `closeup_size` | `2.5` | Close-up image size in inches (square). |
+| `closeup_dpi` | `400` | Close-up image resolution. |
+| `dir` | `"zoomfig_files"` | Output directory for PNGs, relative to the document. |
+| `main_alt` | `""` | Alternative text for the main image. |
+
+## What gets measured
+
+- The **panel** is located by walking the ggplot viewport tree on the same
+  PNG device that renders the image, so margins, titles, and legends are
+  accounted for exactly.
+- Each point is transformed with its scale (`scale_x_log10()`, dates, …) and
+  then with the plot's coordinate system (`coord_flip()`, `coord_fixed()`,
+  …), so hotspots land on the data.
+- `width`/`height` are written into the markdown so the browser reserves
+  space and the panel stays aligned.
+
+## Warnings you may see
+
+| Warning | Meaning |
+|---------|---------|
+| `could not locate the plotting panel` | The viewport lookup failed; hotspots fall back to whole-image coordinates. Please report the ggplot2 version. |
+| `the main plot has multiple panels` | Facets are not supported. Hotspots use the first panel only. |
+| `point(s) fall outside the panel` | A point is outside the panel range (for example after setting limits). Its hotspot may be misplaced. |
+
+## Output files
+
+`zoom_figure()` writes:
+
+```
+zoomfig_files/
+├── wombats-main.png
+├── wombats-closeup-1.png
+├── wombats-closeup-2.png
+└── ...
+```
+
+Add the directory to `.gitignore` if you do not want to commit rendered
+images. The files must exist when the HTML is viewed.
+
+::: {.callout-note}
+`zoom_figure()` needs a live R session at render time. If your site is built
+on a machine without R, commit the generated PNGs or use the
+[Markdown API](markdown-api.qmd) directly.
+:::

@@ -1,0 +1,115 @@
+---
+title: "Get started"
+description: "Install the zoomfig Quarto extension and render your first interactive figure."
+toc: true
+---
+
+## Requirements
+
+- Quarto 1.4 or newer.
+- For the markdown API: nothing else. The filter outputs plain HTML, CSS, and
+  JavaScript.
+- For the R API: R with `ggplot2` and `knitr` (optional `ragg` for crisper
+  PNGs).
+
+## Install the extension
+
+From the root of your Quarto project:
+
+``` bash
+quarto add <org>/quarto-zoomfig
+```
+
+Replace `<org>` with the GitHub account that hosts the repository. This
+creates `_extensions/zoomfig/`. If you have a local copy of the
+repository, copy the folder instead:
+
+``` bash
+mkdir -p _extensions
+cp -R path/to/quarto-zoomfig/_extensions/zoomfig _extensions/
+```
+
+## Enable the filter
+
+Add `zoomfig` to the project `_quarto.yml`:
+
+``` yaml
+filters:
+  - zoomfig
+```
+
+Or to a single document's front matter:
+
+``` yaml
+---
+title: "My document"
+filters:
+  - zoomfig
+---
+```
+
+::: {.callout-warning}
+The filter is not applied automatically. Without it, the `.zoomfig` div is
+rendered as an ordinary fenced div and no interactivity is added.
+:::
+
+## Your first figure
+
+A `.zoomfig` div contains one main image and any number of
+`.zoomfig-closeup` children:
+
+``` markdown
+::: {.zoomfig #wombats panel="5.970% 1.871% 92.416% 92.416%"}
+![](images/main.png){width=900 height=900}
+
+::: {.zoomfig-closeup x="20.041%" y="31.405%" label="Elle"}
+![](images/closeup-1.png){width=750 height=750}
+:::
+
+::: {.zoomfig-closeup x="63.430%" y="75.826%" label="Minibus"}
+![](images/closeup-2.png){width=750 height=750}
+:::
+:::
+```
+
+- `panel` is the plotting area inside the main image, written as
+  `left top width height` percentages.
+- `x` and `y` place each hotspot inside that panel.
+- `label` becomes the close-up caption and its accessible name.
+
+If the main image has no axes or margins, omit `panel`; the whole image is
+used.
+
+## Render
+
+``` bash
+quarto render
+```
+
+For a quick preview while editing:
+
+``` bash
+quarto preview
+```
+
+::: {.callout-tip}
+## Find the panel percentages
+
+Open the main image in an image editor and measure the plotting area (the box
+inside the axes), then divide each measurement by the image's width or
+height. The R helper does this for you with `zoom_figure()`.
+:::
+
+## Check that it worked
+
+View the rendered HTML. You should see pulsing rings on the main image,
+and clicking one should grow a close-up out of that point.
+
+If the rings are in the wrong place:
+
+1. Confirm `panel` describes the axes box, not the full image.
+2. Confirm `x`/`y` are percentages of the panel, not the whole image.
+3. Check the browser console for a `zoomfig:` warning.
+
+Next: the full [Markdown API](markdown-api.qmd), the [R API](r-api.qmd), or
+[revealjs integration](revealjs.qmd).

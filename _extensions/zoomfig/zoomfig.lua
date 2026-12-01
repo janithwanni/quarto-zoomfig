@@ -37,24 +37,33 @@ local function pct(value, fallback)
   end
   local s = tostring(value):gsub("%s", "")
   local number = s:match("^([%d%.%-]+)%%?$")
-  if not number then
+  if not number or not tonumber(number) then
     quarto.log.warning("zoomfig: invalid percentage '" .. tostring(value) .. "'")
     return fallback
   end
   return number .. "%"
 end
 
--- Return the first Image node anywhere below `node`.
-local function first_image(node)
+local function is_closeup_block(block)
+  return block ~= nil and block.t == "Div" and
+    (block.classes:includes("zoomfig-closeup") or block.classes:includes("zoomfig-point"))
+end
+
+-- Return the first Image node anywhere below `node`, optionally skipping
+-- close-up blocks (used to find the main image).
+local function first_image(node, skip_closeups)
   if node == nil then
     return nil
   end
   if node.t == "Image" then
     return node
   end
+  if skip_closeups and is_closeup_block(node) then
+    return nil
+  end
   if node.content and type(node.content) == "table" then
     for _, child in ipairs(node.content) do
-      local found = first_image(child)
+      local found = first_image(child, skip_closeups)
       if found then
         return found
       end
@@ -115,8 +124,8 @@ local function parse_panel(attributes)
   return pct(left, "0%"), pct(top, "0%"), pct(width, "100%"), pct(height, "100%")
 end
 
-local function build_figure(main, el)
-  local main_image = first_image(main)
+local function build_figure(el)
+  local main_image = first_image(el, true)
   if main_image == nil then
     quarto.log.warning("zoomfig: no main image found; leaving block unchanged")
     return nil
@@ -142,8 +151,7 @@ local function build_figure(main, el)
   local hotspots, closeups, steps = {}, {}, {}
 
   for _, block in ipairs(el.content) do
-    local is_closeup = block.t == "Div" and
-      (block.classes:includes("zoomfig-closeup") or block.classes:includes("zoomfig-point"))
+    local is_closeup = is_closeup_block(block)
 
     if is_closeup then
       local idx = #closeups
@@ -227,8 +235,7 @@ end
 
 local function static_fallback(el)
   for _, block in ipairs(el.content) do
-    local is_closeup = block.t == "Div" and
-      (block.classes:includes("zoomfig-closeup") or block.classes:includes("zoomfig-point"))
+    local is_closeup = is_closeup_block(block)
     if not is_closeup then
       local image = first_image(block)
       if image ~= nil then
@@ -246,7 +253,7 @@ function Div(el)
   if not is_html() then
     return static_fallback(el)
   end
-  local rendered = build_figure(el, el)
+  local rendered = build_figure(el)
   if rendered == nil then
     return nil
   end

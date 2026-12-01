@@ -1,0 +1,343 @@
+/* Site-level styles for the zoomfig documentation.
+   Design tokens live here so the light and dark Quarto themes share one
+   layout and only swap colours. */
+
+:root {
+  --zf-ink: #14161a;
+  --zf-muted: #565d6b;
+  --zf-accent: #ea580c;
+  --zf-accent-ink: #9a3412;
+  --zf-surface: #ffffff;
+  --zf-surface-2: #f6f6fb;
+  --zf-border: #e4e4ef;
+  --zf-grid-line: rgba(20, 22, 26, 0.055);
+  --zf-shadow: 0 24px 70px rgba(20, 22, 26, 0.12);
+  --zf-code-bg: #f4f4f8;
+  --zf-radius: 1rem;
+}
+
+body.quarto-dark {
+  --zf-ink: #f4f4f8;
+  --zf-muted: #a9afbd;
+  --zf-accent: #fb923c;
+  --zf-accent-ink: #fdba74;
+  --zf-surface: #16181f;
+  --zf-surface-2: #101217;
+  --zf-border: #2a2d38;
+  --zf-grid-line: rgba(255, 255, 255, 0.06);
+  --zf-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+  --zf-code-bg: #1b1e27;
+}
+
+body {
+  color: var(--zf-ink);
+}
+
+/* The home page has no title metadata, so Quarto emits an empty header. */
+#title-block-header:empty {
+  display: none;
+}
+
+.zf-home {
+  max-width: 1180px;
+  margin-inline: auto;
+}
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: center;
+  padding: clamp(2.25rem, 5vw, 4.5rem) clamp(1.25rem, 4vw, 3.5rem);
+  overflow: clip;
+  border: 1px solid var(--zf-border);
+  border-radius: calc(var(--zf-radius) * 1.5);
+  background:
+    radial-gradient(
+      60% 80% at 85% 8%,
+      color-mix(in srgb, var(--zf-accent) 16%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      55% 65% at 8% 92%,
+      color-mix(in srgb, #4338ca 14%, transparent),
+      transparent 62%
+    ),
+    var(--zf-surface-2);
+}
+
+.hero::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background-image:
+    linear-gradient(to right, var(--zf-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--zf-grid-line) 1px, transparent 1px);
+  background-size: 32px 32px;
+  mask-image: radial-gradient(70% 70% at 50% 40%, #000, transparent);
+  pointer-events: none;
+}
+
+.hero > * {
+  position: relative;
+  min-width: 0;
+}
+
+.hero-title {
+  margin-block: 0.4rem 0.75rem;
+  font-size: clamp(2.5rem, 1.4rem + 4.2vw, 4.1rem);
+  line-height: 1.03;
+  letter-spacing: -0.035em;
+}
+
+.hero-eyebrow {
+  margin: 0;
+  color: var(--zf-accent-ink);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.zf-lead {
+  max-width: 34rem;
+  margin-block: 0 1.5rem;
+  color: var(--zf-muted);
+  font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
+  line-height: 1.65;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-block-end: 1.4rem;
+}
+
+/* Keep the hero actions legible in both themes: Bootstrap's primary button
+   uses the light lavender dark-theme primary as a background with white text,
+   which is unreadable. */
+.hero-actions .btn-primary {
+  --bs-btn-bg: var(--zf-ink);
+  --bs-btn-border-color: var(--zf-ink);
+  --bs-btn-color: var(--zf-surface);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--zf-ink) 84%, var(--zf-surface));
+  --bs-btn-hover-border-color: color-mix(in srgb, var(--zf-ink) 84%, var(--zf-surface));
+  --bs-btn-hover-color: var(--zf-surface);
+  --bs-btn-active-bg: var(--zf-ink);
+  --bs-btn-active-border-color: var(--zf-ink);
+  --bs-btn-active-color: var(--zf-surface);
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--zf-ink);
+  --bs-btn-border-color: color-mix(in srgb, var(--zf-ink) 28%, transparent);
+  --bs-btn-hover-color: var(--zf-ink);
+  --bs-btn-hover-bg: var(--zf-surface-2);
+  --bs-btn-hover-border-color: var(--zf-muted);
+  --bs-btn-active-color: var(--zf-ink);
+  --bs-btn-active-bg: var(--zf-surface-2);
+  --bs-btn-active-border-color: var(--zf-muted);
+}
+
+.hero-actions .btn {
+  border-radius: 0.55rem;
+  font-weight: 650;
+}
+
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.1rem;
+  margin: 0;
+  color: var(--zf-muted);
+  font-size: 0.85rem;
+}
+
+.hero-meta code {
+  padding: 0.1em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--zf-code-bg);
+}
+
+.hero-demo {
+  position: relative;
+}
+
+.demo-card {
+  padding: 0.7rem;
+  border: 1px solid var(--zf-border);
+  border-radius: calc(var(--zf-radius) * 1.2);
+  background: var(--zf-surface);
+  box-shadow: var(--zf-shadow);
+}
+
+.demo-card .zoomfig {
+  border-radius: 0.65rem;
+  overflow: hidden;
+}
+
+.demo-hint {
+  margin: 0.6rem 0.25rem 0.1rem;
+  color: var(--zf-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+/* ---------- Section headings ---------- */
+
+.section-head {
+  max-width: 44rem;
+  margin-block: clamp(2.5rem, 5vw, 4rem) 1.25rem;
+}
+
+.section-head h2 {
+  margin-block: 0 0.5rem;
+  font-size: clamp(1.65rem, 1.2rem + 1.9vw, 2.4rem);
+  letter-spacing: -0.025em;
+}
+
+.section-head p {
+  margin: 0;
+  color: var(--zf-muted);
+}
+
+/* ---------- Feature cards ---------- */
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem 2rem;
+}
+
+.feature-card {
+  padding: 1.25rem 1.25rem 1.35rem;
+  border: 1px solid var(--zf-border);
+  border-radius: var(--zf-radius);
+  background: var(--zf-surface);
+}
+
+.feature-card::before {
+  display: block;
+  width: 2rem;
+  height: 3px;
+  margin-block-end: 0.8rem;
+  border-radius: 999px;
+  background: var(--zf-accent);
+  content: "";
+}
+
+.feature-card h3 {
+  margin-block: 0 0.4rem;
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.feature-card p {
+  margin: 0;
+  color: var(--zf-muted);
+  font-size: 0.93rem;
+  line-height: 1.6;
+}
+
+/* ---------- Link cards ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+  margin-block: 1.5rem 2rem;
+}
+
+.card-link {
+  display: block;
+  padding: 1.25rem;
+  border: 1px solid var(--zf-border);
+  border-radius: var(--zf-radius);
+  background: var(--zf-surface);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color 0.18s ease,
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.card-link:hover,
+.card-link:focus-visible {
+  border-color: color-mix(in srgb, var(--zf-accent) 55%, var(--zf-border));
+  box-shadow: 0 12px 32px rgba(20, 22, 26, 0.1);
+  color: inherit;
+  transform: translateY(-2px);
+}
+
+.card-link:focus-visible {
+  outline: 3px solid var(--zf-accent);
+  outline-offset: 3px;
+}
+
+.card-link strong {
+  display: block;
+  margin-block-end: 0.35rem;
+  font-size: 1rem;
+}
+
+.card-link span {
+  color: var(--zf-muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+/* ---------- Content polish ---------- */
+
+.callout {
+  border-radius: var(--zf-radius);
+}
+
+code:not(.sourceCode) {
+  padding: 0.12em 0.35em;
+  border-radius: 0.3rem;
+  background: var(--zf-code-bg);
+}
+
+kbd {
+  padding: 0.1em 0.4em;
+  border: 1px solid var(--zf-border);
+  border-radius: 0.3rem;
+  background: var(--zf-surface-2);
+  font-size: 0.85em;
+}
+
+/* Keep the live demo from becoming enormous on wide doc pages. */
+.article-demo {
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-demo {
+    max-width: 26rem;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-link {
+    transition: none;
+  }
+
+  .card-link:hover,
+  .card-link:focus-visible {
+    transform: none;
+  }
+}

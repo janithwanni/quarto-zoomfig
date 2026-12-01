@@ -59,7 +59,14 @@
   }
 
   // In revealjs the state is driven by the last visible fragment step.
+  function closeOthers(fig) {
+    document.querySelectorAll(".zoomfig.is-zoomed").forEach(function (other) {
+      if (other !== fig) closeFigure(other, false);
+    });
+  }
+
   function syncFromFragments(fig) {
+    if (!fig) return;
     var shown = fig.querySelectorAll(
       ".zoomfig-step.visible, .zoomfig-step.current-fragment"
     );
@@ -76,11 +83,13 @@
     var hotspot = event.target.closest(".zoomfig-hotspot");
     if (hotspot) {
       var fig = hotspot.closest(".zoomfig");
+      if (!fig) return;
       var idx = Number(hotspot.dataset.idx);
       var isOpen = Number(fig.dataset.active) === idx;
       if (isOpen) {
         closeFigure(fig, true);
       } else {
+        closeOthers(fig);
         setState(fig, idx, { focus: "close" });
       }
       event.stopPropagation();
@@ -103,9 +112,11 @@
 
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
-    var fig = document.querySelector(".zoomfig.is-zoomed");
-    if (!fig) return;
-    closeFigure(fig, true);
+    var figures = document.querySelectorAll(".zoomfig.is-zoomed");
+    if (!figures.length) return;
+    figures.forEach(function (fig, i) {
+      closeFigure(fig, i === figures.length - 1);
+    });
     event.stopPropagation();
   });
 
@@ -118,9 +129,25 @@
     });
   }
 
+  // Expose the main image's aspect ratio so revealjs slides can cap the
+  // figure's width by the available slide height (see zoomfig.css).
+  function setAspect(fig) {
+    var img = fig.querySelector("img.zoomfig-main");
+    if (!img || !img.naturalWidth || !img.naturalHeight) return;
+    fig.style.setProperty(
+      "--zf-ar",
+      (img.naturalWidth / img.naturalHeight).toFixed(4)
+    );
+  }
+
   function initInteractions() {
     document.querySelectorAll(".zoomfig").forEach(function (fig) {
-      if (!fig.hasAttribute("data-active")) setState(fig, -1);
+      // Always normalise the initial state so hidden close-ups get `inert`
+      // even though the server already wrote data-active="-1".
+      setState(fig, fig.hasAttribute("data-active") ? Number(fig.dataset.active) : -1);
+      setAspect(fig);
+      var img = fig.querySelector("img.zoomfig-main");
+      if (img && !img.complete) img.addEventListener("load", function () { setAspect(fig); });
     });
   }
 

@@ -1,0 +1,12 @@
+---
+title: "Page not found"
+---
+
+That page does not exist. Try one of these instead:
+
+- [Get started](get-started.html)
+- [Markdown API](markdown-api.html)
+- [R API](r-api.html)
+- [Live demo](example/index.html)
+
+Or go back to the [home page](index.html).

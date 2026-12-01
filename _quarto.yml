@@ -1,6 +1,77 @@
 project:
-  type: default
+  type: website
+  output-dir: _site
+  resources:
+    - "example/images/**"
+    - "LICENSE"
+  render:
+    - "index.qmd"
+    - "get-started.qmd"
+    - "markdown-api.qmd"
+    - "r-api.qmd"
+    - "revealjs.qmd"
+    - "how-it-works.qmd"
+    - "404.qmd"
+    - "example/index.qmd"
+    - "example/reveal.qmd"
+
+filters:
+  - zoomfig
+
+website:
+  title: "zoomfig"
+  description: >-
+    Interactive zoom-into-a-point figures for Quarto HTML documents and
+    revealjs slides.
+  favicon: favicon.svg
+  image: example/images/main.png
+  open-graph: true
+  twitter-card: true
+  navbar:
+    pinned: true
+    background: "#14161a"
+    foreground: "#f8fafc"
+    search: true
+    left:
+      - text: "Get started"
+        href: get-started.qmd
+      - text: "Guide"
+        menu:
+          - text: "Markdown API"
+            href: markdown-api.qmd
+          - text: "R API"
+            href: r-api.qmd
+          - text: "revealjs"
+            href: revealjs.qmd
+          - text: "How it works"
+            href: how-it-works.qmd
+      - text: "Examples"
+        menu:
+          - text: "Live HTML demo"
+            href: example/index.qmd
+          - text: "Live revealjs demo"
+            href: example/reveal.qmd
+  page-footer:
+    border: true
+    left: "MIT licensed"
+    center: "Built with [Quarto](https://quarto.org)"
+    right: "zoomfig 0.1.0"
 
 format:
   html:
+    theme:
+      light: [cosmo, theme.scss]
+      dark: [darkly, theme-dark.scss]
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    toc-title: "On this page"
+    code-copy: true
+    code-overflow: wrap
+    anchor-sections: true
+    smooth-scroll: true
+    link-external-newwindow: true
     embed-resources: false
+    include-in-header:
+      - text: |
+          <meta name="theme-color" content="#14161a">
